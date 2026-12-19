@@ -9,6 +9,16 @@ function createPool() {
   const password = process.env.DB_PASSWORD ?? '';
   const database = process.env.DB_NAME || 'aurelia_estates';
 
+  const sslEnabled = process.env.DB_SSL === 'true';
+  const caBase64 = process.env.DB_SSL_CA_BASE64;
+  const sslConfig = sslEnabled
+    ? {
+        minVersion: 'TLSv1.2',
+        rejectUnauthorized: true,
+        ...(caBase64 ? { ca: Buffer.from(caBase64, 'base64').toString('utf8') } : {}),
+      }
+    : undefined;
+
   return mysql.createPool({
     host,
     port,
@@ -18,7 +28,8 @@ function createPool() {
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
-    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
+    connectTimeout: 10000,
+    ssl: sslConfig,
   });
 }
 

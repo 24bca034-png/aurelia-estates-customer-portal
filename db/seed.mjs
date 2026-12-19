@@ -9,8 +9,9 @@ import {
   DEMO_TICKETS,
 } from '../src/data/demoData.js';
 
-function loadEnvLocal() {
-  const envPath = path.resolve(process.cwd(), '.env.local');
+function loadEnvFile() {
+  const envFile = process.env.ENV_FILE || '.env.local';
+  const envPath = path.resolve(process.cwd(), envFile);
   if (!fs.existsSync(envPath)) return;
   const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
   for (const line of lines) {
@@ -32,19 +33,29 @@ function hashPassword(password) {
 }
 
 async function main() {
-  loadEnvLocal();
+  loadEnvFile();
 
   const host = process.env.DB_HOST || 'localhost';
   const port = Number(process.env.DB_PORT || 3306);
   const user = process.env.DB_USER || 'root';
   const password = process.env.DB_PASSWORD ?? '';
   const database = process.env.DB_NAME || 'aurelia_estates';
+  const sslEnabled = process.env.DB_SSL === 'true';
+  const caBase64 = process.env.DB_SSL_CA_BASE64;
+  const ssl = sslEnabled
+    ? {
+        minVersion: 'TLSv1.2',
+        rejectUnauthorized: true,
+        ...(caBase64 ? { ca: Buffer.from(caBase64, 'base64').toString('utf8') } : {}),
+      }
+    : undefined;
 
   const conn = await mysql.createConnection({
     host,
     port,
     user,
     password,
+    ssl,
     multipleStatements: true,
   });
 

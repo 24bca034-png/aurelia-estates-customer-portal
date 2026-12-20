@@ -1,45 +1,83 @@
 # Aurelia Estates — Real Estate Customer Account Portal
 
-A modern, responsive **Real Estate Customer Account Portal** built for a property rental and resale agency (Stage 2 — Frontend Application). Customers can sign in, view their portfolio dashboard, manage their profile, search and filter property bookings, download PDF invoices, and submit support requests.
+A modern, responsive, and accessible **Real Estate Customer Account Portal** built for a property rental and resale agency (Stage 2). Customers can securely sign in, view their portfolio dashboard, manage their profile, search and filter property bookings, download PDF invoices, and submit support requests.
+
+- **Live Production Website:** [https://aurelia-estates-customer-portal.vercel.app](https://aurelia-estates-customer-portal.vercel.app)
+- **GitHub Repository:** [https://github.com/24bca034-png/aurelia-estates-customer-portal](https://github.com/24bca034-png/aurelia-estates-customer-portal)
+- **Walkthrough Video:** [Watch Project Walkthrough](https://drive.google.com/file/d/1JRdlagrmsdvdOG4gAQrlVPqU10igbwyP/view?usp=sharing)
 
 ---
 
-## Project Features
+## Project Objectives
 
-- **Customer Login & Logout:** Email/password validation, show/hide password toggle, remember-me checkbox, forgot-password demo notice, and client-side route protection.
-- **Customer Dashboard:** Welcome banner, 4 KPI summary cards (Total Bookings, Active Bookings, Pending Payments, Total Invoices), Recent Bookings, Recent Activities timeline, and quick-action navigation links.
-- **Profile Management:** View personal details and Account Information (`Customer ID`, `Account Tier`, `Member Since`), with Edit / Save Changes / Cancel state management and name, email, and phone validation.
-- **Orders & Bookings:** Search by property name, location, or booking ID; filter by status (`All`, `Confirmed`, `Pending`, `Cancelled`); empty state with filter reset; and an accessible Booking Details modal.
-- **Invoice Management & PDF Downloads:** Invoice history table with payment status badges and client-side PDF invoice generation (`jsPDF`) with download confirmation feedback.
-- **Customer Support:** Support request form (Subject, Category dropdown, Message textarea) with validation and live Support Ticket History updates.
-- **Responsive Design & Accessibility:** Mobile navigation drawer, responsive grids, loading/error/empty states, and WCAG 2.1 AA-oriented accessibility improvements.
+- Deliver a logged-in customer account area for a real estate agency covering profile management, orders/bookings, invoices, and customer support.
+- Integrate with a real server-side API and relational database with loading, error, and empty states.
+- Enforce secure, server-validated session handling and customer-level data isolation.
+- Meet WCAG 2.1 AA accessibility and responsive design across mobile, tablet, and desktop viewports.
+
+---
+
+## Key Features
+
+- **Secure Customer Authentication:** `scrypt` password hashing, HMAC-SHA256 signed `HttpOnly` / `SameSite=Lax` / `Secure` cookies, server-side `src/proxy.js` HTTP `307` redirects, database-backed session revocation, and persistent login rate limiting.
+- **Customer Dashboard:** Welcome banner, 4 KPI summary cards (Total Bookings, Active Bookings, Pending Payments, Total Invoices), Recent Bookings, Recent Activities, and quick-action links.
+- **Profile Management:** View Account Information (`Customer ID`, `Account Tier`, `Member Since`) and edit/save/cancel contact details with client and server validation and `autoComplete` attributes.
+- **Orders & Bookings:** Search by property name, location, or booking ID; filter by status (`All`, `Confirmed`, `Pending`, `Cancelled`); empty state with filter reset; and an accessible Booking Details modal with focus trapping and `Escape` dismissal.
+- **Invoices & Billing:** Invoice history table (`<th scope="col">`) with payment status badges and client-side PDF invoice downloads via `jsPDF`.
+- **Customer Support:** Support request form (Subject, Category, Message) with validation and database-persisted Support Ticket History.
 
 ---
 
 ## Technology Stack
 
-| Technology | Version | Purpose |
+| Technology | Version / Service | Purpose |
 | :--- | :--- | :--- |
-| **Next.js** | `16.5.3` | App Router framework |
+| **Next.js** | `16.5.3` (App Router + Route Handlers + `proxy.js`) | Full-stack React framework |
 | **React** | `19.3.1` | UI library (JavaScript / JSX) |
-| **Tailwind CSS** | `4.3.3` | Utility-first styling (`@tailwindcss/turbopack`) |
+| **Tailwind CSS** | `4.3.3` (`@tailwindcss/turbopack`) | Utility-first styling |
 | **Lucide React** | `^1.94.0` | Icon library |
+| **Reusable UI Components** | Custom (`src/components/ui/`) | `Card`, `Badge`, `Button`, `StateMessage` |
+| **MySQL / `mysql2`** | `^3.22.0` (`mysql2/promise`) | Relational database client |
+| **TiDB Cloud Starter** | MySQL-compatible (`ap-southeast-1`, TLS 1.2+) | Production cloud database |
 | **jsPDF** | `^4.2.1` | Client-side invoice PDF generation |
-| **clsx / tailwind-merge** | `^2.1.1` / `^3.7.3` | Conditional class utilities |
-| **ESLint** | `^10` (`eslint-config-next 16.5.3`) | Linting |
+| **ESLint** | `^10` (`eslint-config-next 16.5.3`) | Code quality & linting |
+| **Vercel & GitHub** | Vercel CLI / Git | Hosting and version control |
 
 ---
 
-## Application Routes
+## Application Architecture & Routes
 
+### User-Facing Routes
 | Route | Title | Purpose |
 | :--- | :--- | :--- |
-| `/login` | `Login \| Aurelia Estates` | Customer sign-in screen (demo authentication) |
+| `/login` | `Login \| Aurelia Estates` | Customer sign-in screen |
 | `/dashboard` | `Dashboard \| Aurelia Estates` | Portfolio overview, KPIs, recent bookings & activities |
 | `/profile` | `My Profile \| Aurelia Estates` | View and edit customer contact details |
 | `/bookings` | `Orders & Bookings \| Aurelia Estates` | Search, filter, and inspect property bookings |
 | `/invoices` | `Invoices & Billing \| Aurelia Estates` | View invoice history and download PDFs |
 | `/support` | `Customer Support \| Aurelia Estates` | Submit support requests and view ticket history |
+
+### API Endpoints (`src/app/api/`)
+- `POST /api/auth/login` — Credential validation, rate limiting, and `HttpOnly` cookie issuance
+- `POST /api/auth/logout` — Session revocation in `revoked_tokens` and cookie clearing
+- `GET /api/auth/session` — Server-side session verification
+- `GET /api/dashboard` — Aggregated customer KPIs, bookings, invoices, and activities
+- `GET /api/profile`, `PATCH /api/profile` — Customer profile retrieval and update
+- `GET /api/bookings` — Customer-scoped property bookings
+- `GET /api/invoices` — Customer-scoped invoices
+- `GET /api/support`, `POST /api/support` — Customer-scoped support tickets
+
+---
+
+## Database Architecture
+
+Schema defined in [db/schema.sql](db/schema.sql) and seeded idempotently via [db/seed.mjs](db/seed.mjs):
+- `customers` — Customer profiles and `scrypt` password hashes
+- `bookings` — Property reservations scoped by `customer_id`
+- `invoices` — Billing records linked to `customers` and `bookings`
+- `support_tickets` — Customer support requests scoped by `customer_id`
+- `revoked_tokens` — Persistent JWT/session `jti` revocation list
+- `login_rate_limits` — Persistent IP-based login attempt counters
 
 ---
 
@@ -47,22 +85,30 @@ A modern, responsive **Real Estate Customer Account Portal** built for a propert
 
 ### Prerequisites
 - Node.js 18+ and npm
+- Local MySQL/MariaDB (e.g., XAMPP) or TiDB Cloud Starter
 
 ### Steps
 ```bash
 # 1. Clone the repository
-git clone <your-repository-url>
-cd Real_Estate_Customer_Account_Portal1
+git clone https://github.com/24bca034-png/aurelia-estates-customer-portal.git
+cd aurelia-estates-customer-portal
 
 # 2. Install dependencies
 npm install
 
-# 3. Start the development server
+# 3. Configure environment variables
+cp .env.example .env.local
+# Edit .env.local with your SESSION_SECRET and DB_* values
+
+# 4. Run database migration and seed
+node db/seed.mjs
+
+# 5. Start the development server
 npm run dev
 ```
 Open `http://localhost:3000` in your browser.
 
-### Other Scripts
+### Scripts
 ```bash
 npm run lint    # Run ESLint
 npm run build   # Create production build
@@ -71,106 +117,58 @@ npm run start   # Start production server
 
 ---
 
-## Demo Login Credentials
+## Demo Customer Credentials
 
-> **Demonstration Only:** This application uses frontend-only demo authentication. No real server authentication is performed, and no passwords are stored in `localStorage`.
+> **Synthetic Public Demonstration Credentials Only:** These are non-administrative demo credentials for testing the customer portal.
 
-- **Pre-filled Demo Email:** `alex.vance@example.com`
-- **Pre-filled Demo Password:** `DemoPass2026!`
-- **Procedure:** Any valid email format and password of at least 6 characters will start a frontend demo session stored in `sessionStorage` (`aurelia_demo_session`).
-
----
-
-## Project Folder Structure
-
-```text
-src/
-├── app/
-│   ├── globals.css
-│   ├── layout.js
-│   ├── page.js
-│   ├── login/         (layout.js, page.js)
-│   ├── dashboard/     (layout.js, page.js)
-│   ├── profile/       (layout.js, page.js)
-│   ├── bookings/      (layout.js, page.js)
-│   ├── invoices/      (layout.js, page.js)
-│   └── support/       (layout.js, page.js)
-├── components/
-│   ├── layout/        (AuthContext.jsx, PortalShell.jsx)
-│   └── ui/            (Badge.jsx, Button.jsx, Card.jsx, StateMessage.jsx)
-├── data/
-│   └── demoData.js
-├── services/
-│   └── api.js
-└── utils/
-    ├── cn.js
-    ├── formatters.js
-    └── pdfGenerator.js
-```
+- **Email:** `alex.vance@example.com`
+- **Password:** `DemoPass2026!`
 
 ---
 
-## API Architecture & Session Handling
+## Authentication & Security Features
 
-- **Service Layer (`src/services/api.js`):** Provides async methods (`login`, `getDashboardData`, `getProfile`, `updateProfile`, `getBookings`, `getInvoices`, `getSupportTickets`, `createSupportTicket`) structured for future integration via `NEXT_PUBLIC_API_URL`.
-- **Mock Data (`src/data/demoData.js`):** Currently powers all views with simulated network latency and loading, error, and empty states.
-- **Session Handling (`src/components/layout/AuthContext.jsx`):** Uses `sessionStorage` for demo session state and client-side route redirects. Production-grade server authentication, HTTP-only cookies, and persistent storage depend on the company's Stage 1 backend API.
-
----
-
-## Accessibility (WCAG 2.1 AA)
-
-Implemented accessibility features include:
-- Semantic HTML landmarks (`<main>`, `<nav>`, `<aside>`, `<header>`), `<th scope="col">`, and page-specific `<title>` metadata.
-- Skip-to-content link (`Skip to main content` → `#main-content`).
-- Keyboard navigation, visible `focus-visible` outlines, `Escape`-key dismissal, modal focus trapping & focus restoration, and mobile drawer focus management.
-- Form `<label htmlFor>` bindings, `autoComplete` attributes on Profile inputs, `aria-invalid`, `role="alert"`, and `role="status"` announcements.
-- `border-slate-500` input/control borders, `text-slate-600` secondary text contrast, and `alt=""` on redundant decorative avatars.
-
-### User-Reported Lighthouse Accessibility Results (`375 × 812`)
-
-| Page | Accessibility Score |
-| :--- | :---: |
-| Login | 100/100 |
-| Dashboard | 100/100 |
-| Orders & Bookings | 100/100 |
-| Invoices | 100/100 |
-| Customer Profile | 100/100 |
-| Customer Support | 100/100 |
-
-- **Average Lighthouse Score:** **100/100** *(Login verified prior to the authenticated-layout fix; the other five pages retested after the fix).*
-- **User-Reported Manual QA:** 204/204 previous manual accessibility checks, 11/11 functional regression checks, 38/38 latest manual retesting checks, and 3/3 final regression checks passed *(some checks overlap across testing phases)*.
-- **Note:** Automated Lighthouse scores and manual checks do not constitute formal third-party WCAG 2.1 AA certification.
+- `scryptSync` + `timingSafeEqual` password hashing
+- HMAC-SHA256 signed session tokens with explicit `exp` expiration
+- `HttpOnly`, `SameSite=Lax`, and `Secure` (production) cookies
+- Early HTTP `307` redirects in `src/proxy.js` + authoritative `getServerSession()` (`await connection()`) in protected `layout.js` files
+- Persistent `revoked_tokens` and `login_rate_limits` in MySQL/TiDB Cloud
+- `Origin`/`Host` CSRF validation on state-changing requests
+- `Cache-Control: private, no-store` on sensitive customer API responses
+- Restricted least-privilege `aurelia_app` database user in production (`SELECT`, `INSERT`, `UPDATE` only)
 
 ---
 
-## Responsive Design
+## Responsive Design & Accessibility
 
-Tested across:
-- `320px` minimum-width reflow
-- `375 × 812px` (Mobile)
-- `768 × 1024px` (Tablet)
-- `1280 × 800px` (Desktop)
+- Tested across `320px` reflow, `375 × 812px` (Mobile), `768 × 1024px` (Tablet), and `1280 × 800px` (Desktop).
+- Includes skip-to-content link, semantic landmarks, page-specific `<title>` metadata, `autoComplete` attributes, `border-slate-500` input contrast, `text-slate-600` secondary text contrast, modal focus trapping, and mobile drawer focus management.
+
+### Live Lighthouse Accessibility Scores (User-Reported)
+
+| Page | Mobile | Desktop |
+| :--- | :---: | :---: |
+| Login | 100 | 100 |
+| Dashboard | 100 | 100 |
+| Profile | 100 | 100 |
+| Bookings | 100 | 100 |
+| Invoices | 100 | 100 |
+| Support | 100 | 100 |
 
 ---
 
-## Testing & Quality Assurance
+## Testing & Quality Assurance Results
 
-- `npm run lint`: **PASS** (0 errors, 0 warnings)
-- `npm run build`: **PASS** (exit code `0`, all 8 routes compiled and prerendered)
-
----
-
-## Deployment & Walkthrough
-
-- **GitHub Repository:** *Pending*
-- **Live Deployment URL:** *Pending*
-- **Walkthrough Video:** *Pending*
+- **Automated Production API & Security Retests:** `16/16 PASS` (login, invalid login, cookie attributes, all 5 private GET APIs, `Cache-Control: private, no-store`, CSRF `403`, tampered/expired/revoked tokens, profile `PATCH` & support `POST` persistence, customer isolation, rate limiting, and `HTTP 307` redirects).
+- **User-Reported Manual Testing:** `6/6` initial live browser smoke tests PASS; `24/24` final live manual checks PASS; `12/12` Lighthouse accessibility audits scored `100/100`.
+- **Static Checks:** `npm run lint` (`0` errors, `0` warnings) and `npm run build` (exit code `0`) PASS.
 
 ---
 
 ## Known Limitations
 
-- **Mock API & Demo Data:** No live backend API or database is currently connected; profile edits and support tickets persist only in the current frontend session.
-- **Demo Authentication:** Uses client-side `sessionStorage` without server-side token validation or session expiration.
-- **Invoice PDF Accessibility:** `jsPDF` generates selectable text but not a Tagged PDF (`PDF/UA`); the `/invoices` HTML table provides an accessible equivalent.
+- Automated browser testing was blocked in the local CLI environment by Chrome DevTools (`DevToolsActivePort`); manual browser verification was completed by the project owner.
+- Lighthouse accessibility scores of `100/100` do not independently constitute formal third-party WCAG 2.1 AA certification.
+- TiDB Cloud uses a public network endpoint with mandatory TLS 1.2+ (`rejectUnauthorized: true`) and a restricted application database account.
+- Vercel deployment is managed via Vercel CLI (`npx vercel --prod`); automatic GitHub push deployment integration is not configured.
+- Generated invoice PDFs (`jsPDF`) are not independently verified for `PDF/UA` tagged accessibility; the `/invoices` HTML table provides an accessible equivalent.

@@ -12,6 +12,7 @@ import { formatDate } from '@/utils/formatters';
 
 export default function ProfilePage() {
   const { user, updateUserProfile } = useAuth();
+  const isDemoAccount = user?.id === 'CUST-10482';
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [alert, setAlert] = useState({ type: '', message: '' });
@@ -151,13 +152,21 @@ export default function ProfilePage() {
                     id="profileEmail"
                     type="email"
                     autoComplete="email"
-                    disabled={!isEditing}
+                    readOnly={isDemoAccount}
+                    disabled={!isEditing && !isDemoAccount}
+                    aria-describedby={isDemoAccount ? 'demo-email-help' : undefined}
                     value={form.email}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, email: e.target.value }))
-                    }
-                    className="w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-slate-900 disabled:bg-slate-50 disabled:text-slate-600 focus:border-blue-800 focus:outline-none"
+                    onChange={(e) => {
+                      if (isDemoAccount) return;
+                      setForm((prev) => ({ ...prev, email: e.target.value }));
+                    }}
+                    className="w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-slate-900 read-only:bg-slate-50 read-only:text-slate-600 disabled:bg-slate-50 disabled:text-slate-600 focus:border-blue-800 focus:outline-none"
                   />
+                  {isDemoAccount && (
+                    <p id="demo-email-help" className="mt-1.5 text-xs text-slate-600">
+                      The email address is fixed for this public demo account. You can still update your other profile details.
+                    </p>
+                  )}
                 </div>
 
                 <div>

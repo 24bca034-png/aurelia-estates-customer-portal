@@ -36,10 +36,25 @@ export async function PATCH(request) {
     return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
   }
 
+  const isDemoAccount = session.customerId === 'CUST-10482';
+  const DEMO_EMAIL = 'alex.vance@example.com';
+
   const fullName = typeof body?.fullName === 'string' ? body.fullName.trim() : '';
-  const email = typeof body?.email === 'string' ? body.email.trim() : '';
+  let email = typeof body?.email === 'string' ? body.email.trim() : '';
   const phone = typeof body?.phone === 'string' ? body.phone.trim() : '';
   const address = typeof body?.address === 'string' ? body.address.trim() : '';
+
+  if (isDemoAccount) {
+    if (body?.email !== undefined) {
+      if (typeof body.email !== 'string' || body.email.trim().toLowerCase() !== DEMO_EMAIL) {
+        return NextResponse.json(
+          { error: 'Demo account email cannot be changed.' },
+          { status: 403, headers: { 'Cache-Control': 'private, no-store' } }
+        );
+      }
+    }
+    email = DEMO_EMAIL;
+  }
 
   if (!fullName || fullName.length < 2) {
     return NextResponse.json(

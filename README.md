@@ -123,6 +123,7 @@ npm run start   # Start production server
 
 - **Email:** `alex.vance@example.com`
 - **Password:** `DemoPass2026!`
+- **Note:** The public demo account email (`alex.vance@example.com`) is protected on the server and UI to ensure reliable evaluator access, while other profile fields remain editable.
 
 ---
 

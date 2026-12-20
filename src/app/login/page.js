@@ -178,8 +178,8 @@ export default function LoginPage() {
           <div className="mt-6 flex items-start gap-2.5 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
             <p>
-              Frontend-only demonstration. No passwords are stored in{' '}
-              <code>localStorage</code>, and no real server authentication is performed.
+              Secured with server-side authentication, signed HTTP-only session
+              cookies, and cloud database integration.
             </p>
           </div>
         </div>
